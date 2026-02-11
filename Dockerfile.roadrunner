@@ -1,0 +1,57 @@
+# Dockerfile.roadrunner
+# This is a multi-stage Dockerfile to build an optimized production image for RoadRunner.
+
+# --- 1. Builder Stage ---
+# Use the official Composer image to install dependencies
+FROM composer:2 AS builder
+
+WORKDIR /app
+
+# Copy only the necessary files to leverage Docker cache
+COPY composer.json composer.lock symfony.lock ./
+COPY bin ./bin
+COPY config ./config
+COPY public ./public
+COPY src ./src
+
+# Install sockets extension for composer to resolve dependencies
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers && \
+    docker-php-ext-install sockets && \
+    apk del .build-deps
+
+# Install dependencies, without dev packages, and optimize autoloader
+RUN composer install --no-dev --no-scripts --optimize-autoloader
+
+# --- 2. Final Stage ---
+# Use a lean PHP image for the final build
+FROM php:8.4-cli-alpine
+
+WORKDIR /app
+
+# Install the RoadRunner binary
+RUN apk --no-cache add wget && \
+    wget https://github.com/roadrunner-server/roadrunner/releases/download/v2023.3.0/roadrunner-2023.3.0-linux-amd64.tar.gz && \
+    tar -xzf roadrunner-2023.3.0-linux-amd64.tar.gz && \
+    mv roadrunner-2023.3.0-linux-amd64/rr /usr/local/bin/rr && \
+    rm -rf roadrunner-2023.3.0-linux-amd64.tar.gz roadrunner-2023.3.0-linux-amd64
+
+# Install runtime dependencies permanently
+RUN apk add --no-cache libjpeg-turbo libpng sqlite-libs && \
+    # Install build-time dependencies temporarily
+    apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers sqlite-dev libjpeg-turbo-dev libpng-dev && \
+    # Configure and install extensions
+    docker-php-ext-configure gd --with-jpeg && \
+    docker-php-ext-install -j$(nproc) pdo pdo_sqlite sockets gd && \
+    # Clean up build-time dependencies
+    apk del .build-deps
+
+# Copy the vendor directory from the builder stage
+COPY --from=builder /app/vendor ./vendor
+# Copy the application code (already copied in builder, but needed here again)
+COPY . .
+
+# Expose the port RoadRunner listens on (from .rr.yaml)
+EXPOSE 8080
+
+# The command to start the RoadRunner server
+CMD ["rr", "serve", "-c", ".rr.yaml"]

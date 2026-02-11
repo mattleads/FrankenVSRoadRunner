@@ -1,0 +1,20 @@
+version: '3'
+
+server:
+  command: "php public/index.php"
+  relay: pipes
+  env:
+    APP_RUNTIME: Runtime\RoadRunnerSymfonyNyholm\Runtime
+
+http:
+  address: 0.0.0.0:8080
+  pool:
+    num_workers: 4 # Adjust based on CPU cores
+    debug: false
+
+# Integration with Symfony's VarDumper
+logs:
+  mode: production
+  channels:
+    http:
+      level: info

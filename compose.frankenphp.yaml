@@ -1,0 +1,18 @@
+
+services:
+  frankenphp:
+    build:
+      context: .
+      dockerfile: Dockerfile.frankenphp
+    ports:
+      - "8080:80"
+      - "443:443"
+    volumes:
+      - ./:/app
+      # Caddy config
+      - ./Caddyfile:/etc/caddy/Caddyfile
+    environment:
+      CADDY_GLOBAL_OPTIONS: "debug"
+      APP_ENV: dev
+      SERVER_NAME: :80
+    restart: unless-stopped

@@ -1,0 +1,14 @@
+
+services:
+  roadrunner:
+    build:
+      context: .
+      dockerfile: Dockerfile.roadrunner
+    ports:
+      # The .rr.yaml configures port 8080
+      - "8080:8080"
+    volumes:
+      # For development, you can mount your source code
+      # For production, the code is already copied in the image, so this can be removed
+      - ./:/app
+    restart: unless-stopped
