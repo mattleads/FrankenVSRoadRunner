@@ -30,10 +30,10 @@ WORKDIR /app
 
 # Install the RoadRunner binary
 RUN apk --no-cache add wget && \
-    wget https://github.com/roadrunner-server/roadrunner/releases/download/v2023.3.0/roadrunner-2023.3.0-linux-amd64.tar.gz && \
-    tar -xzf roadrunner-2023.3.0-linux-amd64.tar.gz && \
-    mv roadrunner-2023.3.0-linux-amd64/rr /usr/local/bin/rr && \
-    rm -rf roadrunner-2023.3.0-linux-amd64.tar.gz roadrunner-2023.3.0-linux-amd64
+    wget https://github.com/roadrunner-server/roadrunner/releases/download/v2025.1.11/roadrunner-2025.1.11-linux-amd64.tar.gz && \
+    tar -xzf roadrunner-2025.1.11-linux-amd64.tar.gz && \
+    mv roadrunner-2025.1.11-linux-amd64/rr /usr/local/bin/rr && \
+    rm -rf roadrunner-2025.1.11-linux-amd64.tar.gz roadrunner-2025.1.11-linux-amd64
 
 # Install runtime dependencies permanently
 RUN apk add --no-cache libjpeg-turbo libpng sqlite-libs && \

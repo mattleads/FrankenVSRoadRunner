@@ -1,9 +1,33 @@
 {
-	frankenphp
-	order php_server before file_server
+	skip_install_trust
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+
+		max_threads auto
+
+		worker {
+			file ./public/index.php
+			{$FRANKENPHP_WORKER_CONFIG}
+		}
+	}
 }
 
-0.0.0.0 {
-	root * /app/public
-	php_server
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+
+	root /app/public
+	encode zstd br gzip
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	php_server {
+		root /app/public
+		file_server off
+		try_files {path} index.php
+		resolve_root_symlink false
+	}
 }
