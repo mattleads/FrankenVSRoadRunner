@@ -1,6 +1,6 @@
 # Dockerfile.frankenphp
 # Use the official FrankenPHP base image (Debian-based)
-FROM dunglas/frankenphp
+FROM dunglas/frankenphp:1.12.1-php8.4-trixie
 
 # Install the GD extension and its dependencies
 # libicu-dev for intl, libfreetype6-dev, libjpeg-dev, libpng-dev, libwebp-dev for GD
@@ -8,3 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libf
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && \
     docker-php-ext-install -j$(nproc) gd intl && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --link ./Caddyfile /etc/frankenphp/Caddyfile
+
+CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]
